@@ -1,0 +1,8 @@
+# Copy to profile.yaml and fill in. profile.yaml is ignored by git.
+resume: resume.pdf
+fields:
+  - { match: "^first name$", answer: "" }
+  - { match: "^last name$", answer: "" }
+  - { match: "^email$", answer: "" }
+  - { match: "^school$", answer: "" }
+facts: []

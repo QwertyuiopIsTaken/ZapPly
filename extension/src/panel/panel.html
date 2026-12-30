@@ -1,0 +1,123 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="panel.css">
+<script src="theme.js"></script>
+<header><img src="../../icons/icon48.png" alt=""><div><b>ZapPly</b><span>Apply faster. You press Submit.</span></div><button id="theme" type="button"></button></header>
+<nav>
+  <button data-tab="setup" aria-selected="true">1 Profile</button><button data-tab="find">2 Find positions</button><button data-tab="apply">3 Apply</button><button data-tab="memory">AI memory</button>
+</nav>
+
+<section id="setup">
+  <h2>Start here: your details</h2>
+  <p class="help">Saved once and used to fill every application.</p>
+  <h3>Resume</h3>
+  <input id="resume" type="file" accept=".pdf">
+  <div id="saved"></div>
+  <p class="help">Optional: make an editable copy. This sends your resume to Anthropic using your API key. Autofill keeps attaching your original file.</p>
+  <button id="reformat">Make editable version</button>
+  <div id="resumeStatus" class="help"></div>
+  <div id="resumeArea" hidden>
+    <textarea id="resumeText" class="wide" rows="12"></textarea>
+    <div id="resumePreview" class="card"></div>
+    <button id="download">Save as PDF</button>
+  </div>
+  <hr>
+  <h3>Your answers</h3>
+  <p class="help">Left box: the question’s label on the form. Right box: your answer. “exact” matches the whole label, “contains” part of it.</p>
+  <div id="rows"></div>
+  <button id="fromResume" hidden>Fill common fields from resume</button>
+  <div id="fromStatus" class="help"></div>
+  <button id="common">Add common fields</button><button id="add">Add one field</button>
+  <hr>
+  <h3>AI help (optional)</h3>
+  <p class="help">With an Anthropic API key, AI helps when your answers don’t match. Stored unencrypted in this browser. Saved answers, except demographic ones, are sent to Anthropic.</p>
+  <input id="apiKey" type="password" autocomplete="off" placeholder="API key">
+  <p class="help">What a key adds:</p>
+  <ul class="help">
+    <li>An editable copy of your resume</li>
+    <li>Common fields filled in from your resume</li>
+    <li>Skills match between your resume and each job</li>
+    <li>Better job summaries and requirement checks (basic versions work without a key)</li>
+    <li>Help with form fields your answers don’t match</li>
+  </ul>
+  <button class="next" data-go="find">Next: find positions →</button>
+</section>
+
+<section id="find" hidden>
+  <h2>Find positions</h2>
+  <p class="help">Build your job list in any of the ways below.</p>
+  <hr>
+  <h3>A. Search Google</h3>
+  <p class="help">Fill in what you want, then open the search.</p>
+  <label class="field">Role<input id="role" placeholder="Engineer"></label>
+  <label class="field">Location<input id="place" value="United States"></label>
+  <label class="field">Term<input id="term" placeholder="Summer 2027"></label>
+  <label class="field">Words to exclude<input id="exclude" placeholder="PhD, Senior"></label>
+  <label class="field">Search query (you can edit it)<textarea id="query" rows="4"></textarea></label>
+  <button id="search">Open Google search</button>
+  <hr>
+  <h3>B. Save jobs from the results</h3>
+  <p class="help">With a results page open, save its links. Click Google’s Next and repeat.</p>
+  <button id="collect">Save jobs on this page</button>
+  <p class="help">Optional: add every matching internship at the companies already in your list.</p>
+  <button id="expand">Add more from these companies</button>
+  <hr>
+  <h3>C. Add a job yourself</h3>
+  <p class="help">Paste Greenhouse links, or add the posting you are viewing.</p>
+  <textarea id="links" rows="2" placeholder="Paste job links here"></textarea>
+  <button id="addLinks">Add pasted links</button><button id="addPage">Add the open page</button>
+  <hr>
+  <h3>Your job list</h3>
+  <p class="help">Remove any you don’t want.</p>
+  <div id="note"></div>
+  <div id="count"></div>
+  <button id="analyzeAll">Analyze all jobs</button>
+  <div id="list"></div>
+  <button class="next" data-go="apply">Next: apply →</button>
+</section>
+
+<section id="apply" hidden>
+  <h2>Apply</h2>
+  <p class="help">The extension fills forms. You check them and press Submit yourself.</p>
+  <p class="card"><b>Don’t scroll or click while a form is filling.</b> Wait for the results to appear.</p>
+  <hr>
+  <h3>From your job list</h3>
+  <p class="help">Open next job uses this tab. Open 5 in tabs fills five, one after another.</p>
+
+  <label class="field"><input id="tailor" type="checkbox" disabled>Tailor my resume to each job</label>
+  <p class="help">Needs an editable resume (Profile tab). Your original is attached if an honest rewrite isn’t possible.</p>
+  <button id="next">Open next job</button><button id="batch">Open 5 in tabs</button>
+    <hr>
+  <h3>The page you’re viewing</h3>
+  <p class="help">Fill this page fills the open form. Refill empty fields applies newly saved answers to your other open jobs.</p>
+  <button id="fill">Fill this page</button><button id="refill">Refill empty fields</button>
+  <div id="current"></div>
+  <div id="status" hidden>
+    <p class="help">After you submit, mark it. Skip drops it; Later moves it to the end.</p>
+    <button data-status="applied">I applied</button><button data-status="skipped">Skip</button><button data-status="new">Later</button>
+  </div>
+  <div id="prompt" hidden>
+    <h3>Save your answers for next time?</h3>
+    <div id="choices"></div>
+    <button id="saveTyped">Save checked</button><button id="dontSave">Don’t save</button>
+  </div>
+  <button id="keep" hidden>Save AI answers to memory</button>
+  <div id="tailored"></div>
+  <div id="log"></div>
+</section>
+
+<section id="memory" hidden>
+  <h2>AI memory</h2>
+  <p class="help">What the extension has learned. Edit or delete anything.</p>
+  <h3>Learned answers</h3>
+  <div id="memoryRows"></div>
+  <button id="addMemory">Add</button>
+  <h3>Notes for the AI</h3>
+  <textarea id="notes" rows="5" placeholder="One fact per line"></textarea>
+  <h3>Everything the AI receives</h3>
+  <pre id="preview"></pre>
+</section>
+<script src="tools.js"></script>
+<script src="tailor.js"></script>
+<script src="panel.js"></script>

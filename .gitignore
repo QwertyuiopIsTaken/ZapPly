@@ -1,0 +1,12 @@
+# personal data and secrets
+profile.yaml
+learned.yaml
+jobs.csv
+links.txt
+saved_pages/
+*.pdf
+.env
+.venv/
+__pycache__/
+.DS_Store
+*.zip

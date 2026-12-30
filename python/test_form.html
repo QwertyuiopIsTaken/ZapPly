@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Practice form</title>
+<style>body{font:16px sans-serif;max-width:480px;margin:24px auto}label{display:block;margin-top:12px}[role=option]{cursor:pointer;border:1px solid #999;padding:4px}</style>
+<form onsubmit="document.getElementById('result').textContent='SUBMITTED';return false">
+<label for="first_name">First Name*</label><input id="first_name" type="text">
+<label for="last_name">Last Name*</label><input id="last_name" type="text">
+<label for="email">Email*</label><input id="email" type="text">
+<label for="phone">Phone</label><input id="phone" type="tel">
+<label for="resume">Resume</label><input id="resume" type="file">
+<label for="school">School</label><input id="school" role="combobox" autocomplete="off"><div id="list"></div>
+<label for="q1">Will you require visa sponsorship?</label>
+<select id="q1"><option></option><option>Yes</option><option>No</option></select>
+<label for="q2">Why do you want to work here?</label><textarea id="q2"></textarea>
+<p><button>Submit</button> <b id="result"></b></p>
+</form>
+<script>
+const box=document.getElementById('school'),list=document.getElementById('list');
+box.oninput=()=>{list.innerHTML='';for(const s of ['New York University','New York Institute of Technology']){
+if(s.toLowerCase().includes(box.value.toLowerCase())){const d=document.createElement('div');d.role='option';d.textContent=s;
+d.onclick=()=>{box.value=s;list.innerHTML=''};list.append(d)}}};
+</script>
