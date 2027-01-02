@@ -60,3 +60,6 @@ nav { grid-template-columns: repeat(4, auto); justify-content: space-between; co
 .field input[type="checkbox"] { width: auto; margin: 0 8px 0 0; vertical-align: middle; }
 header > div { flex: 1; }
 #theme { margin: 0; align-self: flex-start; white-space: nowrap; color: #fff; background: #ffffff22; border-color: #ffffff66; font-size: 12px; padding: 3px 10px; }
+#notice { position: fixed; inset: 0; z-index: 10; overflow: auto; padding: 12px; background: var(--bg); }
+#notice h2 { margin-top: 0; }
+a { color: var(--accent); }

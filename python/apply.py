@@ -8,8 +8,8 @@ from pathlib import Path
 import yaml
 from playwright.sync_api import TimeoutError as PWTimeout, sync_playwright
 
-from ai_fallback import available, choose as ask_ai
-from collect import load_jobs, save_jobs
+from python.ai_fallback import available, choose as ask_ai
+from python.collect import load_jobs, save_jobs
 
 HERE = Path(__file__).parent
 LEARNED = HERE / "learned.yaml"  # AI answers you approved: "label": "answer"

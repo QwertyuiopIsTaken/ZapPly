@@ -1,6 +1,6 @@
 <img src="extension/icons/icon128.png" width="80" alt="">
 
-# ZapPly
+# Appzy
 
 A Chrome extension that helps you find internships on Greenhouse and Workday and fill the applications. **It never presses Submit: you review every application yourself.**
 
@@ -28,7 +28,7 @@ Don't scroll or click while a form is filling. Chrome shows a "started debugging
 Workday support is new and less tested than Greenhouse.
 
 1. Save jobs from a Workday search, or open a posting yourself.
-2. Click **Apply**, then create an account or sign in. ZapPly never does this for you.
+2. Click **Apply**, then create an account or sign in. Appzy never does this for you.
 3. Click **Fill this page** on each step: Autofill with Resume, My Information, My Experience and Application Questions.
 4. Check everything, then click **Save and Continue** and submit yourself.
 
@@ -38,6 +38,8 @@ Job entries need an editable resume. Job details, skills match, eligibility chec
 Paste your own [Anthropic API key](https://platform.claude.com) on the Profile tab. Usage is billed to your account. It adds resume reading and editing, tailoring, better job summaries and help with unmatched fields.
 
 ## Privacy and permissions
+See the [privacy policy](PRIVACY.md). AI features send nothing until you agree.
+
 - Your data is stored in your browser. The API key is stored **unencrypted**.
 - With a key, your saved answers (demographic ones are filtered out), notes, resume and job text may be sent to Anthropic.
 - The panel loads its fonts from Google Fonts.

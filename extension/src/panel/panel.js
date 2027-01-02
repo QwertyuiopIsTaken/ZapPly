@@ -111,6 +111,7 @@ $("apiKey").oninput = () => store.set({ apiKey: $("apiKey").value });
 $("resume").onchange = () => {
   const file = $("resume").files[0];
   if (!file) return;
+  if (file.size > 2 * 1024 * 1024) return ($("saved").textContent = "That file is over 2 MB. Please choose a smaller PDF.");
   const reader = new FileReader();
   reader.onload = async () => {
     await store.set({ resume: { name: file.name, type: file.type, data: reader.result } });

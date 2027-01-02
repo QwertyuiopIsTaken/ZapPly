@@ -17,8 +17,8 @@ function el(tag, text, parent) {
 }
 
 async function claude(system, content) {
-  const { apiKey } = await chrome.storage.local.get(["apiKey"]);
-  if (!apiKey) return null;
+  const { apiKey, aiConsent } = await chrome.storage.local.get(["apiKey", "aiConsent"]);
+  if (!apiKey || aiConsent !== true) return null;
   const response = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     signal: AbortSignal.timeout(30000),
@@ -141,7 +141,7 @@ async function fillFromResume() {
       `Copy details from this resume. Reply with only a JSON object with these keys: ${JSON.stringify(wanted)}. ` +
       'Use "" for anything not written in the resume. Do not guess. Month names in full. Degree as "Bachelor\'s Degree" style.',
       [{ type: "document", source: { type: "base64", media_type: "application/pdf", data: resume.data.split(",")[1] } }]);
-    if (!reply) return (status.textContent = "Add your API key below first.");
+    if (!reply) return (status.textContent = "Add your API key and allow AI sharing below first.");
     const found = JSON.parse(reply.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1));
     let count = 0;
     for (const label of wanted) {
@@ -248,7 +248,7 @@ async function reformat(button) {
       "Rewrite this resume as plain text, keeping every fact and the original wording. Add nothing. Format: " +
       "'# Name', then a contact line, '## Section', '### Title | Organization | Dates', '- bullet'. Reply with the resume only.",
       [{ type: "document", source: { type: "base64", media_type: "application/pdf", data: resume.data.split(",")[1] } }]);
-    if (!text) return (status.textContent = "Add your API key below first.");
+    if (!text) return (status.textContent = "Add your API key and allow AI sharing below first.");
     await setResumeText(text);
     status.textContent = "Compare it with your original before using it.";
     showCount();

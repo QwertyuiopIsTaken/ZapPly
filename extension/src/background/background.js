@@ -10,8 +10,8 @@ chrome.debugger.onDetach.addListener(({ tabId }) => attached.delete(tabId));
 
 // Called only when the matching rules fail, and only if a key is saved
 async function askAI({ label, answer, options, skip }) {
-  const { apiKey, fields = [], memory = [], notes = "" } = await chrome.storage.local.get(["apiKey", "fields", "memory", "notes"]);
-  if (!apiKey) return {};
+  const { aiConsent, apiKey, fields = [], memory = [], notes = "" } = await chrome.storage.local.get(["aiConsent", "apiKey", "fields", "memory", "notes"]);
+  if (!apiKey || aiConsent !== true) return {};
   const hidden = new RegExp(skip, "i");
   const known = [...memory, ...fields].filter((f) => f.answer && !hidden.test(f.label)).map((f) => `${f.label}: ${f.answer}`);
   const response = await fetch("https://api.anthropic.com/v1/messages", {
