@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ZapPly",
-  "version": "0.16.0",
+  "version": "0.20.0",
   "permissions": [
     "sidePanel",
     "storage",
@@ -13,7 +13,8 @@
     "https://job-boards.greenhouse.io/*",
     "https://boards.greenhouse.io/*",
     "https://api.anthropic.com/*",
-    "https://boards-api.greenhouse.io/*"
+    "https://boards-api.greenhouse.io/*",
+    "https://*.myworkdayjobs.com/*"
   ],
   "background": {
     "service_worker": "src/background/background.js"
@@ -41,6 +42,15 @@
         "src/content/content.js"
       ],
       "all_frames": true
+    },
+    {
+      "matches": [
+        "https://*.myworkdayjobs.com/*"
+      ],
+      "js": [
+        "src/content/match.js",
+        "src/content/workday.js"
+      ]
     }
   ],
   "optional_host_permissions": [
@@ -51,5 +61,6 @@
     "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
-  }
+  },
+  "description": "Fills Greenhouse and Workday applications. You review and submit."
 }

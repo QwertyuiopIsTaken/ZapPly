@@ -2,7 +2,9 @@ const $ = (id) => document.getElementById(id);
 const store = chrome.storage.local;
 const COMMON = ["First Name", "Last Name", "Email", "Phone", "Country", "Location (City)", "School",
   "Degree", "Discipline", "Start date month", "Start date year", "End date month", "End date year",
-  "LinkedIn", "GitHub", "U.S. citizen", "require sponsorship"];
+  "LinkedIn", "GitHub", "U.S. citizen", "require sponsorship",
+  "Address Line 1", "City", "State", "Postal Code", "Phone Device Type",
+  "legally authorized to work", "anticipate graduating", "overall GPA", "major GPA"];
 
 for (const button of document.querySelectorAll("[data-tab]")) {
   button.onclick = () => {
@@ -84,7 +86,7 @@ $("common").onclick = () => {
   const have = [...$("rows").children].map((row) => row.children[0].value.trim().toLowerCase());
   for (const label of COMMON) {
     if (!have.includes(label.toLowerCase())) {
-      addRow({ label, mode: ["LinkedIn", "GitHub", "require sponsorship"].includes(label) ? "contains" : "exact" });
+      addRow({ label, mode: ["LinkedIn", "GitHub", "require sponsorship", "legally authorized to work", "anticipate graduating", "overall GPA", "major GPA"].includes(label) ? "contains" : "exact" });
     }
   }
   save("rows");
@@ -124,6 +126,7 @@ let shown = null; // tab whose results the panel shows
 let busy = false;
 
 const JOB = /(?:job-boards|boards)\.greenhouse\.io\/([\w-]+)\/jobs\/(\d+)/;
+const WORKDAY = /https:\/\/([\w-]+)\.wd\d+\.myworkdayjobs\.com\/[^\s?#]*?\/job\/[^\s?#]+/;
 const API = "https://boards-api.greenhouse.io/v1/boards";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const activeTab = async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
@@ -145,7 +148,7 @@ function showCount() {
     const meta = document.createElement("span");
     meta.textContent = `${job.company || "?"} · ${job.status === "new" ? "to do" : job.status}`;
     row.append(link, meta, remove);
-    jobExtras(row, job);
+    if (!job.platform) jobExtras(row, job); // details come from Greenhouse only
     return row;
   }));
 }
@@ -156,9 +159,17 @@ async function saveQueue() {
 }
 
 // Adds Greenhouse links, looks up their titles and drops closed postings
-async function addJobs(links) {
+async function addJobs(links, allowWorkday = false) {
   let added = 0;
   for (const { url = "", title = "" } of links) {
+    const workday = allowWorkday && url.match(WORKDAY);
+    if (workday) {
+      const address = workday[0].replace(/\/apply(\/.*)?$/, "");
+      if (queue.some((job) => job.url === address)) continue;
+      queue.push({ url: address, company: workday[1], title: title || decodeURIComponent(address.split("/").pop()).replace(/[-_]+/g, " "), status: "new", platform: "workday" });
+      added++;
+      continue;
+    }
     const [, company, id] = url.match(JOB) || [];
     if (!id) continue;
     const clean = `https://job-boards.greenhouse.io/${company}/jobs/${id}`;
@@ -182,7 +193,7 @@ const quote = (text) => `"${text.replace(/"/g, "")}"`;
 function buildQuery() {
   const [role, place, term] = ["role", "place", "term"].map((id) => $(id).value.trim());
   $("query").value = [
-    "(site:boards.greenhouse.io OR site:job-boards.greenhouse.io)",
+    $("source").value === "workday" ? "site:myworkdayjobs.com" : "(site:boards.greenhouse.io OR site:job-boards.greenhouse.io)",
     place && quote(place),
     role && `intitle:${quote(role)}`,
     '(intitle:"Intern" OR intitle:"Internship")',
@@ -190,7 +201,7 @@ function buildQuery() {
     ...excluded().map((word) => `-${quote(word)}`),
   ].filter(Boolean).join(" ");
 }
-for (const id of ["role", "place", "term", "exclude"]) $(id).oninput = buildQuery;
+for (const id of ["source", "role", "place", "term", "exclude"]) $(id).oninput = buildQuery;
 buildQuery();
 
 $("search").onclick = () => chrome.tabs.create({ url: `https://www.google.com/search?q=${encodeURIComponent($("query").value)}` });
@@ -202,7 +213,7 @@ $("collect").onclick = async () => {
       target: { tabId: (await activeTab()).id },
       func: () => [...document.querySelectorAll("a[href]")].map((a) => ({ url: a.href, title: a.querySelector("h3")?.textContent })),
     });
-    await addJobs(result);
+    await addJobs(result, true); // results pages may hold either kind
   } catch {
     note("Open a google.com results page first.");
   }
@@ -216,7 +227,7 @@ $("expand").onclick = async () => {
   const place = $("place").value.trim().toLowerCase();
   const US = /united states|\busa?\b|remote|new york|california|, (A[LKZR]|C[AOT]|DC|DE|FL|GA|HI|I[DLNA]|KS|KY|LA|M[EDAINSOT]|N[EVHJMYCD]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[TA]|W[AVIY])\b/i;
   const found = [];
-  for (const company of new Set(queue.map((job) => job.company).filter(Boolean))) {
+  for (const company of new Set(queue.filter((job) => !job.platform).map((job) => job.company).filter(Boolean))) {
     note(`Checking ${company}...`);
     try {
       const { jobs } = await (await fetch(`${API}/${company}/jobs`)).json();
@@ -271,7 +282,7 @@ async function fillTab(tabId, job, batch = false, onlyEmpty = false) {
   tabs.set(tabId, state);
   show(tabId);
   // The API key is deliberately not sent to the page
-  let { fields = [], memory = [], resume } = await store.get(["fields", "memory", "resume"]);
+  let { fields = [], memory = [], resume, resumeText = "" } = await store.get(["fields", "memory", "resume", "resumeText"]);
   if (!onlyEmpty) state.tailored = null;
   if (!onlyEmpty && $("tailor").checked) {
     state.log = "Tailoring your resume...";
@@ -282,11 +293,11 @@ async function fillTab(tabId, job, batch = false, onlyEmpty = false) {
     show(tabId);
   }
   try {
-    const results = await chrome.tabs.sendMessage(tabId, { type: "fill", fields, memory, resume, onlyEmpty });
+    const results = await chrome.tabs.sendMessage(tabId, { type: "fill", fields, memory, resume, resumeText, onlyEmpty });
     state.log = results ? results.lines.join("\n") : "No Greenhouse form found on this page.";
     state.learned = results?.learned || [];
   } catch {
-    state.log = "Can't reach this page. Open a Greenhouse job, refresh it, and try again.";
+    state.log = "Can't reach this page. Open a Greenhouse or Workday application, refresh it, and try again.";
   }
   show(tabId);
 }
@@ -309,6 +320,11 @@ async function openNext() {
   if (!job) return (say("No jobs left in the queue."));
   const tab = await activeTab();
   await chrome.tabs.update(tab.id, { url: job.url });
+  if (job.platform === "workday") {
+    // Signing in is yours to do, so stop here
+    tabs.set(tab.id, { job, typed: {}, learned: [], batch: false, log: "Workday job opened. Click Apply, sign in, then click Fill this page on each step." });
+    return show(tab.id);
+  }
   await sleep(500);
   await loadAndFill(tab.id, job, false);
 }
@@ -316,7 +332,7 @@ $("next").onclick = () => run(openNext);
 
 $("batch").onclick = () => run(async () => {
   const open = new Set([...tabs.values()].map((s) => s.job?.url));
-  for (const job of queue.filter((j) => j.status === "new" && !open.has(j.url)).slice(0, 5)) {
+  for (const job of queue.filter((j) => j.status === "new" && !j.platform && !open.has(j.url)).slice(0, 5)) {
     const tab = await chrome.tabs.create({ url: job.url, active: true });
     await sleep(500);
     await loadAndFill(tab.id, job, true);
@@ -325,7 +341,7 @@ $("batch").onclick = () => run(async () => {
 
 $("fill").onclick = () => run(async () => {
   const tab = await activeTab();
-  await fillTab(tab.id, queue.find((job) => job.url === tab.url));
+  await fillTab(tab.id, queue.find((job) => tab.url?.includes(job.platform ? job.url.split("/job/")[1] : job.url)));
 });
 
 $("refill").onclick = () => run(async () => {

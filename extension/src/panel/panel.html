@@ -50,6 +50,7 @@
   <hr>
   <h3>A. Search Google</h3>
   <p class="help">Fill in what you want, then open the search.</p>
+  <label class="field">Job site <select id="source"><option value="greenhouse">Greenhouse</option><option value="workday">Workday</option></select></label>
   <label class="field">Role<input id="role" placeholder="Engineer"></label>
   <label class="field">Location<input id="place" value="United States"></label>
   <label class="field">Term<input id="term" placeholder="Summer 2027"></label>
@@ -60,11 +61,11 @@
   <h3>B. Save jobs from the results</h3>
   <p class="help">With a results page open, save its links. Click Google’s Next and repeat.</p>
   <button id="collect">Save jobs on this page</button>
-  <p class="help">Optional: add every matching internship at the companies already in your list.</p>
+  <p class="help">Optional: add every matching internship at the Greenhouse companies in your list.</p>
   <button id="expand">Add more from these companies</button>
   <hr>
   <h3>C. Add a job yourself</h3>
-  <p class="help">Paste Greenhouse links, or add the posting you are viewing.</p>
+  <p class="help">Greenhouse links only. Save Workday jobs with part B.</p>
   <textarea id="links" rows="2" placeholder="Paste job links here"></textarea>
   <button id="addLinks">Add pasted links</button><button id="addPage">Add the open page</button>
   <hr>
@@ -115,7 +116,7 @@
   <button id="addMemory">Add</button>
   <h3>Notes for the AI</h3>
   <textarea id="notes" rows="5" placeholder="One fact per line"></textarea>
-  <h3>Everything the AI receives</h3>
+  <h3>What the AI uses to fill forms</h3>
   <pre id="preview"></pre>
 </section>
 <script src="tools.js"></script>

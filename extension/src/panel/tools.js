@@ -193,8 +193,8 @@ function jobExtras(row, job) {
 
 async function analyzeAll() {
   let done = 0;
-  for (const job of [...queue]) {
-    note(`Analyzing ${++done} of ${queue.length}...`);
+  for (const job of queue.filter((j) => !j.platform)) {
+    note(`Analyzing ${++done} of ${queue.filter((j) => !j.platform).length}...`);
     try { if (!job.info?.rules) job.info = await analyze(job); } catch { /* leave this one */ }
     await saveQueue();
   }

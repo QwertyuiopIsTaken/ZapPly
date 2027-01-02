@@ -2,12 +2,12 @@
 
 # ZapPly
 
-A Chrome extension that helps you find internships on Greenhouse, fill the applications and tailor your resume. **It never presses Submit: you review every application yourself.**
+A Chrome extension that helps you find internships on Greenhouse and Workday and fill the applications. **It never presses Submit: you review every application yourself.**
 
 ## Features
-- Builds a Google search and saves the job links from each results page
-- Shows requirements, skills match and possible eligibility problems
-- Fills applications one at a time or in batches of five
+- Builds a Google search for Greenhouse or Workday and saves the job links from each results page
+- Shows (for Greenhouse) requirements, skills match and possible eligibility problems
+- Fills applications one at a time, or in batches of five on Greenhouse
 - Remembers answers you choose to save
 - Optional AI: form help, an editable resume and per-job tailoring
 
@@ -24,6 +24,16 @@ A Chrome extension that helps you find internships on Greenhouse, fill the appli
 
 Don't scroll or click while a form is filling. Chrome shows a "started debugging this browser" banner meanwhile; this is expected.
 
+## Workday
+Workday support is new and less tested than Greenhouse.
+
+1. Save jobs from a Workday search, or open a posting yourself.
+2. Click **Apply**, then create an account or sign in. ZapPly never does this for you.
+3. Click **Fill this page** on each step: Autofill with Resume, My Information, My Experience and Application Questions.
+4. Check everything, then click **Save and Continue** and submit yourself.
+
+Job entries need an editable resume. Job details, skills match, eligibility checks, resume tailoring, batch tabs and saving typed answers work with Greenhouse only.
+
 ## AI features (optional)
 Paste your own [Anthropic API key](https://platform.claude.com) on the Profile tab. Usage is billed to your account. It adds resume reading and editing, tailoring, better job summaries and help with unmatched fields.
 
@@ -33,10 +43,11 @@ Paste your own [Anthropic API key](https://platform.claude.com) on the Profile t
 - The panel loads its fonts from Google Fonts.
 - `debugger`: sends real clicks and keystrokes so dropdowns work.
 - `scripting` and Google access (asked on first use): reads links from the results page.
-- Site access: Greenhouse pages and job API, and the Anthropic API.
+- Site access: Greenhouse pages and job API, Workday pages (`myworkdayjobs.com`), and the Anthropic API.
 
 ## Limitations
 - Works on `job-boards.greenhouse.io` and `boards.greenhouse.io`, not company-hosted forms.
+- Workday (early): resume upload, **My Information**, **My Experience** and **Application Questions**. Create your account and sign in yourself, then click **Fill this page**.
 - AI, matching and eligibility checks can be wrong. Verify everything before you submit.
 - Follow the terms of the sites you use.
 
